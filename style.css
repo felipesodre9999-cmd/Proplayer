@@ -1,0 +1,16 @@
+*{box-sizing:border-box;margin:0}body{background:#000;color:#eefbf0;font:15px/1.5 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 90px}
+main{max-width:520px;margin:auto;padding:18px 16px}h1,h2,h3,.big{font-family:Manrope,system-ui,sans-serif}h1{font-size:28px}h2{font-size:18px;margin:24px 0 10px}
+.card{background:#0b1f12;border:1px solid #17402a;border-radius:18px;padding:14px;margin:10px 0}
+.pitch{background:repeating-linear-gradient(90deg,#0b2a16 0 44px,#0e331b 44px 88px);border:2px solid #39ff6a;border-radius:22px;padding:20px}
+.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.em{font-size:38px}small{color:#9cc4a8}
+button,input,select,textarea{font:inherit;border-radius:12px;border:1px solid #235c38;background:#06140b;color:#eefbf0;padding:11px 14px}
+button{cursor:pointer;font-weight:600;transition:transform .12s}button:active{transform:scale(.95)}.go{background:#39ff6a;color:#001a08;border:0}
+input,select,textarea{width:100%;margin:4px 0}input[type=checkbox]{width:24px;height:24px;accent-color:#39ff6a}input[type=range]{padding:0;accent-color:#39ff6a}
+.big{font-size:68px;text-align:center;font-variant-numeric:tabular-nums}.bar{height:10px;background:#06140b;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#39ff6a}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.chips button{white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#000;border-top:1px solid #17402a;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0;font-size:11px;color:#9cc4a8}nav span{display:block;font-size:21px}nav .on{color:#39ff6a}
+#toast{position:fixed;top:40%;left:50%;translate:-50% 0;background:#39ff6a;color:#001a08;font-weight:600;padding:16px 22px;border-radius:18px;text-align:center;scale:0;transition:scale .3s}#toast.show{scale:1}
+.photo{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#06140b;display:grid;place-items:center;font-size:34px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

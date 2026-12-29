@@ -1,0 +1,12 @@
+INSTALAR (uma vez, com um adulto)
+1. Extraia o ZIP.
+2. Publique a pasta "proplayer" em uma hospedagem HTTPS (ex.: Netlify Drop, app.netlify.com/drop, ou GitHub Pages). Observe a idade mínima da conta.
+3. Android: abra o link no Chrome > menu > Instalar app.
+   iPhone: abra no Safari > Compartilhar > Adicionar à Tela de Início.
+Depois é só tocar no ícone. Os dados ficam no próprio celular; limpar dados ou desinstalar pode apagá-los.
+
+APK NO FUTURO (computador com Node e Android Studio)
+Copie os arquivos para uma pasta www, depois:
+npm i @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "PRO PLAYER" com.proplayer.app --web-dir=www
+npx cap add android && npx cap open android  (Build > Build APK)
