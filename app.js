@@ -188,21 +188,40 @@ d.setDate(d.getDate()-1)}return n};
 const oI2=V.inicio;
 V.inicio=()=>{const n=seq();return `<div class="card">🔥 Sequência: <b>${n} ${n==1?'dia':'dias'}</b><br><small>Conta o dia com pelo menos metade das missões. Descanso não zera.</small></div>`+oI2()};
 
-// ===== Desenhos dos exercícios: [caminho, cones] =====
-const MOV={'Aquecimento':['M20 70Q60 20 100 70T180 70',[]],
-'Domínio':['M40 60L175 25L40 60',[]],
-'Controle orientado':['M180 70L90 70L90 20',[[110,45]]],
-'Coordenação':['M50 50L150 25L50 50L150 75L50 50',[]],
-'Agilidade':['M15 75L50 25L85 75L120 25L155 75L185 25',[[50,42],[85,58],[120,42],[155,58]]],
-'Dribles':['M20 60L75 60Q100 10 125 60L180 60',[[100,60]]],
-'Movimentação de ponta':['M30 90L30 40Q70 25 130 55',[[30,25]]],
-'Cruzamentos':['M20 80Q70 -10 160 55',[[160,70]]],
-'Finalizações':['M30 80L185 35',[[100,75]]],
-'Passes':['M30 75L180 45L30 20',[]],
-'Treinamento na quadra':['M20 80L60 30L100 70L140 30L185 50',[[60,48],[100,52],[140,48]]],
-'Recuperação':['M20 60L180 60L20 60',[]]};
-const desenho=c=>{const m=MOV[c];if(!m)return'';return `<svg viewBox="0 0 200 100" style="display:block;width:100%;max-width:360px;margin:10px auto;background:#0e331b;border-radius:12px"><path d="${m[0]}" fill="none" stroke="#39ff6a" stroke-width="2" stroke-dasharray="5 5"/>${m[1].map(([x,y])=>`<path d="M${x} ${y-7}l7 13h-14z" fill="#ffd23f"/>`).join('')}<circle r="6" fill="#fff"><animateMotion dur="4s" repeatCount="indefinite" path="${m[0]}"/></circle></svg>`};
+// ===== Animações dos exercícios =====
+// pose: pescoço, quadril, joelho1, pé1, joelho2, pé2, mão1, mão2
+const P={s:[60,45,60,72,56,88,54,105,64,88,68,105,48,68,74,68],
+back:[62,45,60,72,64,90,66,105,50,86,34,90,44,58,80,62],
+hit:[60,45,60,72,60,89,60,105,74,86,86,101,46,60,78,60],
+fol:[56,46,60,72,60,89,60,105,82,76,102,74,40,56,76,54],
+up:[60,45,60,72,58,89,58,105,78,80,90,88,42,60,80,60],
+a:[62,45,58,72,72,86,74,105,48,90,32,96,74,62,44,60],
+b:[62,45,58,72,48,90,32,96,72,86,74,105,44,60,74,62],
+resp:[60,43,60,72,56,88,54,105,64,88,68,105,38,30,82,30]};
+const ALONGA={'Coxa da frente':[60,45,60,72,60,88,60,105,66,90,46,76,82,55,48,73],
+'Coxa de trás':[80,54,56,74,76,89,96,105,52,90,54,105,76,84,72,86],
+'Panturrilha':[82,49,66,72,82,86,80,105,52,89,38,105,108,50,108,60],
+'Virilha (borboleta)':[60,62,60,92,88,90,64,104,32,90,56,104,70,100,50,100],
+'Quadril':[68,48,68,76,90,82,90,105,58,104,34,105,82,72,80,76]};
+const anim=(poses,o={})=>{const dur=o.dur||3,A=(at,vals)=>`<animate attributeName="${at}" values="${vals.join(';')}" dur="${dur}s" repeatCount="indefinite"/>`;
+const corpo=p=>`M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}L${p[6]} ${p[7]}M${p[2]} ${p[3]}L${p[8]} ${p[9]}L${p[10]} ${p[11]}M${p[12]} ${p[13]}L${p[0]} ${p[1]+6}L${p[14]} ${p[15]}`;
+const bota=p=>`M${p[6]-1} ${p[7]}h9M${p[10]-1} ${p[11]}h9`;
+const bola=o.ball?`<g><circle r="7" fill="#fff" stroke="#000"/><path d="M0-3L3-1L2 3H-2L-3-1Z" fill="#000"/><path d="M0-3V-7M3-1L7-2M2 3L4 6M-2 3L-4 6M-3-1L-7-2" stroke="#000"/><animateTransform attributeName="transform" type="translate" values="${o.ball.join(';')}" dur="${dur}s" repeatCount="indefinite"/></g>`:'';
+return `<svg viewBox="0 0 200 115" style="display:block;width:100%;max-width:420px;margin:10px auto;background:#0e331b;border-radius:14px"><path d="M0 110H200" stroke="#fff" opacity=".4"/>${o.wall?'<path d="M188 40V110" stroke="#fff" stroke-width="5"/>':''}${o.cones?[60,105,150].map(x=>`<path d="M${x} 99l6 11h-12z" fill="#ff8c1a"/>`).join(''):''}<g>${o.move?`<animateTransform attributeName="transform" type="translate" values="0 0;40 0;80 0;40 0;0 0" dur="${dur*2}s" repeatCount="indefinite"/>`:''}<circle r="8" fill="#eefbf0">${A('cx',poses.map(p=>p[0]))}${A('cy',poses.map(p=>p[1]-9))}</circle><path fill="none" stroke="#eefbf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${A('d',poses.map(corpo))}</path><path fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round">${A('d',poses.map(bota))}</path>${bola}</g></svg>`};
+const desenho=i=>{const[c,,n]=EX[i],{s,back,hit,fol,up,a,b,resp}=P,q='96 101';
+if(c=='Alongamento'){const p=ALONGA[n];return p?anim([s,p,p,p,s],{dur:6}):anim([back,fol,back],{dur:2.5})}
+let v;
+if(/Respiração/.test(n))v=anim([s,resp,resp,s,s],{dur:8});
+else if(/Caminhada|Desaceleração/.test(n))v=anim([a,s,b,s,a],{dur:3,move:1});
+else if(/mobilidade|Corrida|Arranque|Teste do T|Escada/.test(n))v=anim([a,b,a],{dur:1,move:1,cones:1});
+else if(/Embaixadinhas|no alto|Toques|Domínio orientado/.test(n))v=anim([s,up,s,up,s],{ball:['90 30','94 82','90 30','94 82','90 30']});
+else if(c=='Cruzamentos')v=anim([s,back,hit,fol,fol,s],{ball:[q,q,q,'140 25','188 90',q]});
+else if(c=='Finalizações')v=anim([s,back,hit,fol,s],{ball:[q,q,q,'188 65',q]});
+else if(/Passes/.test(c)||/giro|toque|costas|Bobinho|alvos|cores/.test(n))v=anim([s,back,hit,fol,s],{wall:1,ball:[q,q,q,'178 101',q]});
+else v=anim([a,b,a],{dur:1.2,move:1,cones:1,ball:['90 101','104 101','90 101']});
+return v};
+const yt=i=>`<a style="display:block;color:#39ff6a;margin:8px 0" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+EX[i][2]+' futebol')}">▶️ Ver vídeos no YouTube</a>`;
 const oF3=V.futebol;
-V.futebol=()=>{if(S.run&&!S.hurt)return V.timer()+desenho(EX[S.run.list[S.run.i][0]][0]);
-return oF3().replace(/<p>[^<]*<\/p><button class="go" data-a="one" data-n="(\d+)">/g,(t,i)=>desenho(EX[i][0])+t)};
+V.futebol=()=>{if(S.run&&!S.hurt){const i=S.run.list[S.run.i][0];return V.timer()+desenho(i)+yt(i)}
+return oF3().replace(/<p>[^<]*<\/p><button class="go" data-a="one" data-n="(\d+)">/g,(t,i)=>desenho(+i)+yt(+i)+t)};
 render();
