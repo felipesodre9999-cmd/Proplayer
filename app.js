@@ -180,3 +180,29 @@ STARS.forEach(s=>{const k=Object.keys(MORE).find(k=>s[0].startsWith(k));if(k)s[1
 const oC=V.craques;V.craques=()=>`<h1>Sem medo de errar</h1><div class="card"><p>Todo craque erra. O que conta é a próxima jogada.</p><p>Respire fundo e diga: "próxima".</p><p>Peça a bola de novo, mesmo depois de errar.</p></div>`+oC();
 const nv=()=>{const b=document.querySelector('#nav');if(b)b.innerHTML=(b.innerHTML||'').replace('>Alimentação<','>Comida<')};const oR2=render;render=()=>{oR2();nv()};
 render();
+// ===== Sequência de dias =====
+const seq=()=>{let n=0;const d=new Date();d.setHours(12,0,0,0);
+for(let i=0;i<730;i++){const v=Object.values(S.done[iso(d)]||{}).filter(Boolean).length;
+if(v>0&&v>=S.rot.length/2)n++;else if(i>0&&!S.rest.includes(d.getDay()))break;
+d.setDate(d.getDate()-1)}return n};
+const oI2=V.inicio;
+V.inicio=()=>{const n=seq();return `<div class="card">🔥 Sequência: <b>${n} ${n==1?'dia':'dias'}</b><br><small>Conta o dia com pelo menos metade das missões. Descanso não zera.</small></div>`+oI2()};
+
+// ===== Desenhos dos exercícios: [caminho, cones] =====
+const MOV={'Aquecimento':['M20 70Q60 20 100 70T180 70',[]],
+'Domínio':['M40 60L175 25L40 60',[]],
+'Controle orientado':['M180 70L90 70L90 20',[[110,45]]],
+'Coordenação':['M50 50L150 25L50 50L150 75L50 50',[]],
+'Agilidade':['M15 75L50 25L85 75L120 25L155 75L185 25',[[50,42],[85,58],[120,42],[155,58]]],
+'Dribles':['M20 60L75 60Q100 10 125 60L180 60',[[100,60]]],
+'Movimentação de ponta':['M30 90L30 40Q70 25 130 55',[[30,25]]],
+'Cruzamentos':['M20 80Q70 -10 160 55',[[160,70]]],
+'Finalizações':['M30 80L185 35',[[100,75]]],
+'Passes':['M30 75L180 45L30 20',[]],
+'Treinamento na quadra':['M20 80L60 30L100 70L140 30L185 50',[[60,48],[100,52],[140,48]]],
+'Recuperação':['M20 60L180 60L20 60',[]]};
+const desenho=c=>{const m=MOV[c];if(!m)return'';return `<svg viewBox="0 0 200 100" style="display:block;width:100%;max-width:360px;margin:10px auto;background:#0e331b;border-radius:12px"><path d="${m[0]}" fill="none" stroke="#39ff6a" stroke-width="2" stroke-dasharray="5 5"/>${m[1].map(([x,y])=>`<path d="M${x} ${y-7}l7 13h-14z" fill="#ffd23f"/>`).join('')}<circle r="6" fill="#fff"><animateMotion dur="4s" repeatCount="indefinite" path="${m[0]}"/></circle></svg>`};
+const oF3=V.futebol;
+V.futebol=()=>{if(S.run&&!S.hurt)return V.timer()+desenho(EX[S.run.list[S.run.i][0]][0]);
+return oF3().replace(/<p>[^<]*<\/p><button class="go" data-a="one" data-n="(\d+)">/g,(t,i)=>desenho(EX[i][0])+t)};
+render();
