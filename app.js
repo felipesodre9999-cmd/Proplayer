@@ -3,7 +3,12 @@ const def={p:{nome:'',idade:'13–14',pos:'Ponta esquerda',pe:'Esquerdo',nivel:'
 rot:[['07:00','Acordar'],['07:30','Café da manhã'],['08:00','Escola e estudos'],['12:00','Almoço'],['14:00','Descanso e tempo livre'],['15:30','Futebol'],['17:00','Lanche e recuperação'],['19:00','Jantar'],['20:00','Estudos e organização'],['20:45','Menos telas'],['21:30','Dormir']],
 done:{},hist:[],skills:[],diary:[],events:[],goals:[],run:null,notify:false};
 let S;try{S=Object.assign(def,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar. Libere espaço no celular.')}};
+S.routines??={};
+S.activeRoutine??='Principal';
+if(!Object.keys(S.routines).length) S.routines[S.activeRoutine]=Array.isArray(S.rot)?S.rot:[...def.rot];
+if(!S.routines[S.activeRoutine]) S.activeRoutine=Object.keys(S.routines)[0];
+S.rot=S.routines[S.activeRoutine];
+const save=()=>{try{S.routines[S.activeRoutine]=S.rot;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar. Libere espaço no celular.')}};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),br=d=>d.split('-').reverse().join('/');
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';setTimeout(()=>e.className='',2200)}
@@ -82,6 +87,8 @@ const stop=()=>{const r=S.run;if(r.on){const x=(Date.now()-r.on)/1000;r.t+=x;r.t
 function finish(){stop();const r=S.run,cur=EX[r.list[r.i][0]][2];if(r.t>=60&&!r.done.includes(cur))r.done.push(cur);if(r.total>=60){S.hist.unshift({d:iso(),min:Math.round(r.total/60),ex:r.done,note:r.note});toast('🏅 Treino salvo!')}else toast('Menos de 1 minuto: não registrei.');S.run=null;save();go('futebol')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-a]');if(!b)return;const{go:g,a,n,k,i}=b.dataset;
 if(g)return ['calendario','perfil','diario','peneiras','recordes'].includes(g)?go(g=='calendario'?'rotina':'inicio',g):go(g);const r=S.run;
+if(a=='useRoutine'&&S.routines[n]){S.routines[S.activeRoutine]=S.rot;S.activeRoutine=n;S.rot=S.routines[n];save();render();return}
+if(a=='delRoutine'&&Object.keys(S.routines).length>1&&confirm('Apagar a rotina '+n+'?')){delete S.routines[n];S.activeRoutine=Object.keys(S.routines)[0];S.rot=S.routines[S.activeRoutine]}
 if(a=='nofoto'){S.p.foto='';toast('Foto removida!')}
 if(a=='hurt'){if(!S.hurt&&S.run)stop();S.hurt=!S.hurt}
 if(a=='rest'){const d=+n;S.rest=S.rest.includes(d)?S.rest.filter(x=>x!=d):[...S.rest,d]}
@@ -97,6 +104,7 @@ if(a=='del'&&confirm('Apagar este registro?'))S[k].splice(i,1);
 if(a=='notify'){if(!('Notification'in window))return toast('Este celular não permite avisos aqui.');Notification.requestPermission().then(p=>{S.notify=p=='granted';save();render()})}
 save();render()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,o=Object.fromEntries(new FormData(e.target));
+if(f=='newRoutine'){const name=(o.name||'').trim().slice(0,12);if(!name)return toast('Digite um nome curto.');if(S.routines[name])return toast('Já existe uma rotina com esse nome.');if(Object.keys(S.routines).length>=20)return toast('Limite de 20 rotinas.');S.routines[S.activeRoutine]=S.rot;S.routines[name]=S.rot.map(r=>[...r]);S.activeRoutine=name;S.rot=S.routines[name];save();render();toast('Rotina criada!');return}
 if(f=='manual'){const t=x=>x.split(':')[0]*60+ +x.split(':')[1],min=t(o.fim)-t(o.ini);if(min<=0||min>240)return toast('Confira os horários de início e fim.');const ex=new FormData(e.target).getAll('ex');if(!ex.length)return toast('Marque pelo menos um exercício.');S.hist.push({d:o.d,min,ex,note:`${o.ini} às ${o.fim}. ${o.note}`});S.hist.sort((a,b)=>b.d.localeCompare(a.d))}else if(f=='add'){S.rot.push([o.h,o.t]);S.rot.sort((a,b)=>a[0].localeCompare(b[0]))}else if(f=='games'){const g=+o.g,as=+o.as;S.games.unshift({...o,g,as,nota:Math.max(0,Math.min(10,5+g+as+ +o.j))})}else if(f=='back')S.back=o.d;else if(f=='p')Object.assign(S.p,o);else if(f=='skill')S.skills.push({d:iso(),v:SK.map((_,i)=>+o['s'+i])});else if(f=='rot'){const a=[];for(let i=0;'n'+i in o;i++)if(o['n'+i].trim()&&o['h'+i])a.push([o['h'+i],o['n'+i].trim()]);if(a.length)S.rot=a.sort()}else if(f=='goals')S.goals.push(o.t);else if(f=='diary')S.diary.unshift({d:iso(),t:o.t});else S[f].push(o);save();render();toast('Salvo!')});
 document.addEventListener('input',e=>{if(e.target.id=='note'){S.run.note=e.target.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.task){(S.done[iso()]??={})[t.dataset.task]=t.checked;save()}
@@ -168,7 +176,11 @@ V.recordes=()=>`<h1>Recordes</h1><form class="card" data-f="records"><select nam
 // rotina
 const icon=n=>(/futebol|trein/i.test(n)?'⚽':/dormir/i.test(n)?'🌙':/café|almoço|jantar|lanche/i.test(n)?'🍽️':/escola|estud/i.test(n)?'📚':/acordar/i.test(n)?'☀️':'⭐');
 const ics=()=>{const d=iso().replace(/-/g,''),t='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//proplayer//PT\r\n'+S.rot.map((r,i)=>['BEGIN:VEVENT','UID:pp'+i+'@proplayer','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T'+r[0].replace(':','')+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:'+r[1],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+r[1],'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n')).join('\r\n')+'\r\nEND:VCALENDAR';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='rotina.ics';a.click()};
-V.rotina=()=>{const dn=S.done[iso()]||{},v=S.rot.filter(([h,n])=>dn[h+'|'+n]).length;return `<h1>Meu dia</h1><div class="pitch"><div class="big">${v}/${S.rot.length}</div><div class="bar"><i style="width:${v/S.rot.length*100}%"></i></div></div>${S.rot.map(([h,n])=>`<label class="card row"><span class="em">${icon(n)}</span><span class="grow"><b>${esc(h)}</b><br>${esc(n)}</span><input type="checkbox" data-task="${esc(h+'|'+n)}" ${dn[h+'|'+n]?'checked':''}></label>`).join('')}<button class="go" data-a="endday" style="width:100%">🏁 Finalizar o dia</button>
+V.rotina=()=>{const dn=S.done[iso()]||{},v=S.rot.filter(([h,n])=>dn[h+'|'+n]).length;return `<h1>Rotinas</h1><small>Escolha qual rotina usar. As rotinas abertas ficam destacadas; as outras ficam minimizadas.</small>
+<div class="chips">${Object.keys(S.routines).map(n=>`<button style="font-size:11px;padding:6px 9px" class="${n===S.activeRoutine?'go':''}" data-a="useRoutine" data-n="${esc(n)}">${n===S.activeRoutine?'●':'○'} ${esc(n)}</button>`).join('')}</div>
+${fold('＋ Nova rotina',`<form data-f="newRoutine" class="row"><input name="name" maxlength="12" placeholder="Nome da rotina" required><button class="go">Criar</button></form><small>Até 12 caracteres e 20 rotinas.</small>`)}
+${Object.keys(S.routines).length>1?`<button data-a="delRoutine" data-n="${esc(S.activeRoutine)}">Apagar rotina “${esc(S.activeRoutine)}”</button>`:''}
+<h2>${esc(S.activeRoutine)}</h2><div class="pitch"><div class="big">${v}/${S.rot.length}</div><div class="bar"><i style="width:${S.rot.length?v/S.rot.length*100:0}%"></i></div></div>${S.rot.map(([h,n])=>`<label class="card row"><span class="em">${icon(n)}</span><span class="grow"><b>${esc(h)}</b><br>${esc(n)}</span><input type="checkbox" data-task="${esc(h+'|'+n)}" ${dn[h+'|'+n]?'checked':''}></label>`).join('')}<button class="go" data-a="endday" style="width:100%">🏁 Finalizar o dia</button>
 ${fold('➕ Adicionar na rotina',`<form data-f="add"><input type="time" name="h" required><input name="t" placeholder="O que vai fazer?" required><button class="go">Adicionar</button></form>`)}
 ${fold('Mudar ou apagar horários',`<form data-f="rot">${S.rot.map((r,i)=>`<div class="row"><input type="time" name="h${i}" value="${r[0]}" required><input name="n${i}" value="${esc(r[1])}"></div>`).join('')}<small>Apague o nome para remover.</small><br><button class="go">Salvar</button></form>`)}
 ${fold('🔔 Avisos com o app fechado','<p>Baixe e abra o arquivo no Calendário do celular. Importe só uma vez.</p><button class="go" data-a="ics">Baixar avisos</button>')}
